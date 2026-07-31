@@ -1,0 +1,25 @@
+replicaCount: 2
+
+image:
+  repository: demo-service
+  tag: "latest"
+  pullPolicy: IfNotPresent
+
+config:
+  appName: "demo-service"
+  version: "1.0.0"
+
+ingress:
+  host: demo.local
+
+resources:
+  requests:
+    cpu: "50m"
+    memory: "64Mi"
+  limits:
+    cpu: "200m"
+    memory: "128Mi"
+
+service:
+  port: 80
+  targetPort: 8080
