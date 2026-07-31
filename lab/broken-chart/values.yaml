@@ -66,6 +66,7 @@ reporter:
     APP_NAME: "reporter"
     VERSION: "2.0.0"
     SSL_CERT_FILE: "/var/run/secrets/kubernetes.io/serviceaccount/ca.crt"
+    GODEBUG: "http2client=0"
   resources:
     requests:
       cpu: "100m"
