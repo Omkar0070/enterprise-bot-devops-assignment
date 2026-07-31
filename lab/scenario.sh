@@ -39,11 +39,11 @@ up() {
 incluster_probe() {
   kubectl -n "$NS" run eb-verify-probe --rm -i --restart=Never \
     --image=busybox:1.36 --quiet --pod-running-timeout=90s --command -- sh -c '
-      wget -q -O- -T 4 http://backend:8080/healthz >/dev/null 2>&1 \
+      wget -q -O - -T 4 http://backend:8080/healthz >/dev/null 2>&1 \
         && echo PROBE_BACKEND=ok || echo PROBE_BACKEND=fail
-      GW=$(wget -q -O- -T 6 http://gateway.debug-lab.svc/status 2>/dev/null)
+      GW=$(wget -q -O - -T 6 http://gateway.debug-lab.svc/status 2>/dev/null)
       echo "PROBE_GATEWAY_BODY=$GW"
-      RP=$(wget -q -O- -T 6 http://reporter:8080/report 2>/dev/null)
+      RP=$(wget -q -O - -T 6 http://reporter:8080/report 2>/dev/null)
       echo "PROBE_REPORTER_BODY=$RP"
       nslookup backend >/dev/null 2>&1 \
         && echo PROBE_DNS=ok || echo PROBE_DNS=fail

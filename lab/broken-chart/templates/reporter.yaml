@@ -17,6 +17,12 @@ spec:
         {{- include "lab.labels" . | nindent 8 }}
     spec:
       serviceAccountName: {{ .Values.reporter.serviceAccountName }}
+      automountServiceAccountToken: true
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: cache
+          emptyDir: {}
       containers:
         - name: reporter
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
@@ -24,6 +30,11 @@ spec:
           ports:
             - name: http
               containerPort: {{ .Values.common.port }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: cache
+              mountPath: /var/cache/app
           env:
             - name: NAMESPACE
               valueFrom:
@@ -42,6 +53,7 @@ spec:
             timeoutSeconds: 3
           securityContext:
             runAsNonRoot: true
+            runAsUser: 65532
             readOnlyRootFilesystem: true
             allowPrivilegeEscalation: false
             capabilities:

@@ -65,13 +65,14 @@ reporter:
     APP_MODE: "reporter"
     APP_NAME: "reporter"
     VERSION: "2.0.0"
+    SSL_CERT_FILE: "/var/run/secrets/kubernetes.io/serviceaccount/ca.crt"
   resources:
     requests:
-      cpu: "50m"
-      memory: "64Mi"
-    limits:
-      cpu: "200m"
+      cpu: "100m"
       memory: "128Mi"
+    limits:
+      cpu: "500m"
+      memory: "256Mi"
 
 metrics:
   replicas: 1

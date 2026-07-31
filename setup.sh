@@ -29,7 +29,6 @@ kind: Cluster
 apiVersion: kind.x-k8s.io/v1alpha4
 nodes:
   - role: control-plane
-    kubeConfigDefault: true
     extraPortMappings:
       - containerPort: 80
         hostPort: 80
@@ -45,14 +44,25 @@ kubectl cluster-info --context "kind-${CLUSTER_NAME}" >/dev/null 2>&1 \
   || kubectl config use-context "kind-${CLUSTER_NAME}"
 
 # ── 2. Install ingress-nginx ─────────────────────────────────────
+echo "==> Labeling control-plane node for ingress..."
+kubectl label node "${CLUSTER_NAME}-control-plane" ingress-ready=true --overwrite
+
 echo "==> Installing ingress-nginx controller..."
 kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/controller-v1.12.0/deploy/static/provider/kind/deploy.yaml
 
-echo "==> Waiting for ingress-nginx admission webhook to be ready..."
+echo "==> Waiting for ingress-nginx controller to be ready..."
 kubectl wait --namespace ingress-nginx \
   --for=condition=ready pod \
   --selector=app.kubernetes.io/component=controller \
-  --timeout=120s 2>/dev/null || true
+  --timeout=180s
+
+# Also wait for the admission webhook deployment to be available
+kubectl wait --namespace ingress-nginx \
+  --for=condition=Available deployment/ingress-nginx-controller \
+  --timeout=180s
+
+# Give the webhook a moment to register
+sleep 5
 
 # ── 3. Build image and load into kind ────────────────────────────
 echo "==> Building Docker image '${IMAGE_NAME}:${IMAGE_TAG}'..."
